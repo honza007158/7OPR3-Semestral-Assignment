@@ -1,0 +1,54 @@
+info:
+  name: Login User
+  type: http
+  seq: 2
+  tags:
+    - auth
+    - smoke
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/login"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "demo_user",
+        "password": "password123"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        if (body && body.token) {
+          bru.setEnvVar("token", body.token);
+        }
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.token
+      operator: isString
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Authenticates a user and stores the returned JWT in `token`.
+
+  Auth:
+  - Public (no token required).
+
+  Expected result:
+  - 200 OK with `{ token, username, role }`.
+  - 401 Unauthorized on invalid credentials.

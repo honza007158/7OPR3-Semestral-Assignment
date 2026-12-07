@@ -1,0 +1,39 @@
+info:
+  name: List All Users
+  type: http
+  seq: 1
+  tags:
+    - admin
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/admin/users"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lists all registered users (`id`, `username`, `role`).
+
+  Auth:
+  - Bearer JWT with role `ADMIN` required (`{{token}}`).
+
+  Expected result:
+  - 200 OK with an array of `{ id, username, role }`.
+  - 403 Forbidden for non-admin users.
+  - 401 Unauthorized if token is missing or invalid.

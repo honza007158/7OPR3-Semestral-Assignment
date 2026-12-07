@@ -1,0 +1,55 @@
+info:
+  name: Register User
+  type: http
+  seq: 1
+  tags:
+    - auth
+    - smoke
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/register"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "demo_user",
+        "password": "password123"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        if (body && body.token) {
+          bru.setEnvVar("token", body.token);
+        }
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.token
+      operator: isString
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Registers a new user with role USER and stores the returned JWT in `token`.
+
+  Auth:
+  - Public (no token required).
+
+  Expected result:
+  - 201 Created with `{ token, username, role }`.
+  - 409 Conflict if username already exists.
+  - 400 Bad Request on validation failure (username 3-50 chars, password 6-100 chars).

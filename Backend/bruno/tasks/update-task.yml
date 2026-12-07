@@ -1,0 +1,59 @@
+info:
+  name: Update Task
+  type: http
+  seq: 3
+  tags:
+    - tasks
+    - regression
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/tasks/:id"
+  params:
+    - name: id
+      value: "{{taskId}}"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{token}}"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Updated task",
+        "description": "Updated from Bruno",
+        "done": true
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.done
+      operator: eq
+      value: "true"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Updates an existing task owned by the authenticated user.
+
+  Auth:
+  - Bearer JWT required (`{{token}}`).
+
+  Required variables:
+  - `baseUrl`, `token`, `taskId`
+
+  Expected result:
+  - 200 OK with the updated task.
+  - 404 Not Found if the task does not exist or belongs to another user.

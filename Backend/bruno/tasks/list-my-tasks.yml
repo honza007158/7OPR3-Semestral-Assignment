@@ -1,0 +1,39 @@
+info:
+  name: List My Tasks
+  type: http
+  seq: 1
+  tags:
+    - tasks
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/tasks"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lists all tasks owned by the authenticated user, ordered by `createdAt` descending.
+
+  Auth:
+  - Bearer JWT required (`{{token}}`).
+
+  Expected result:
+  - 200 OK with an array of `{ id, title, description, done, createdAt }`.
+  - 401 Unauthorized if token is missing or invalid.
